@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090b0d">
+    <title>The Emberworks — Foundry Hall</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="scene" aria-label="Underground foundry environment">
+      <canvas
+        id="foundry"
+        width="1280"
+        height="720"
+        aria-label="A foundry with upper and lower metal lanes, six bells, two acoustic gates, moving platforms, cooling slag, and rising water"
+        role="img"
+      >Your browser does not support HTML5 Canvas.</canvas>
+      <div id="pause-overlay" class="pause-overlay" hidden>
+        <section class="pause-card" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <p class="pause-kicker">FOUNDRY SYSTEMS ON HOLD</p>
+          <h2 id="pause-title">Game paused</h2>
+          <p>Progress is preserved while paused. Restart resets the current level.</p>
+          <button id="resume-game" type="button">RESUME</button>
+          <button id="restart-game" type="button">RESTART LEVEL</button>
+          <span>Press P or Escape to resume · R to restart</span>
+        </section>
+      </div>
+      <div id="level-complete-overlay" class="level-transition-overlay" hidden>
+        <section class="level-transition-card" role="dialog" aria-modal="true" aria-labelledby="level-result-title">
+          <p id="level-result-kicker" class="transition-kicker">LEVEL COMPLETE</p>
+          <h2 id="level-result-title" tabindex="-1">Split-Lane Foundry Cleared</h2>
+          <p id="level-result-copy">Level 2 is now unlocked.</p>
+          <div class="completion-stats" aria-label="Level results">
+            <p><span>FINAL SCORE</span><strong id="level-result-score">0</strong></p>
+            <p><span>PUZZLE ACCURACY</span><strong id="level-result-accuracy">0%</strong></p>
+            <p><span>COMPLETION TIME</span><strong id="level-result-time">00:00.0</strong></p>
+          </div>
+          <p id="level-save-status" class="progress-save-status" role="status" aria-live="polite"></p>
+          <div class="victory-actions">
+            <button id="replay-level" type="button">REPLAY LEVEL 1</button>
+            <button id="continue-level" type="button">CONTINUE TO LEVEL 2</button>
+            <button id="victory-main-menu" type="button">MAIN MENU</button>
+          </div>
+        </section>
+      </div>
+      <div id="game-over-overlay" class="level-transition-overlay game-over-overlay" hidden>
+        <section class="level-transition-card" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
+          <p class="transition-kicker">FOUNDRY FLOOD WARNING</p>
+          <h2 id="game-over-title" tabindex="-1">Game Over</h2>
+          <p id="game-over-copy">The rising water overwhelmed the player. Restart the chamber and reach higher ground.</p>
+          <div class="victory-actions">
+            <button id="retry-game-over" type="button">RETRY LEVEL 2</button>
+            <button id="game-over-main-menu" type="button">MAIN MENU</button>
+          </div>
+        </section>
+      </div>
+      <div id="main-menu-overlay" class="level-transition-overlay main-menu-overlay" hidden>
+        <section class="level-transition-card" role="dialog" aria-modal="true" aria-labelledby="main-menu-title">
+          <p class="transition-kicker">EMBERWORKS CAMPAIGN</p>
+          <h2 id="main-menu-title" tabindex="-1">Foundry Hall</h2>
+          <p>Select any unlocked chamber. Your completed-level records are saved in this browser.</p>
+          <div class="menu-level-actions">
+            <button id="menu-level-1" type="button">LEVEL 1 · SPLIT-LANE FOUNDRY</button>
+            <button id="menu-level-2" type="button">LEVEL 2 · UPPER FOUNDRY</button>
+            <button id="menu-level-3" type="button">LEVEL 3 · FINAL CHAMBER</button>
+          </div>
+          <div class="victory-actions">
+            <button id="close-main-menu" type="button">RETURN TO GAME</button>
+          </div>
+        </section>
+      </div>
+      <div class="touch-controls" aria-label="Touch controls">
+        <div class="touch-movement">
+          <button type="button" data-control="left" aria-label="Move left">←</button>
+          <button type="button" data-control="right" aria-label="Move right">→</button>
+        </div>
+        <div class="touch-actions">
+          <button type="button" data-control="strike" aria-label="Strike">✦</button>
+          <button type="button" data-control="jump" aria-label="Jump">↑</button>
+          <button type="button" data-control="interact" aria-label="Ring nearby bell">♪</button>
+          <button type="button" data-control="lever" aria-label="Operate nearby foundry lever">F</button>
+        </div>
+      </div>
+      <div class="scene-caption" aria-hidden="true">
+        <span class="caption-dot"></span>
+        <span id="level-marker" class="level-marker">LEVEL 01</span>
+        <span>THE EMBERWORKS</span>
+        <span class="caption-divider">/</span>
+        <span id="area-name">SPLIT-LANE FOUNDRY</span>
+      </div>
+      <div class="audio-controls" role="group" aria-label="Bell audio settings">
+        <button id="game-pause" type="button" aria-pressed="false">PAUSE (P)</button>
+        <button id="open-main-menu" type="button">MENU</button>
+        <button id="bell-mute" type="button" aria-pressed="false">MUTE (M)</button>
+        <label for="bell-volume">VOL</label>
+        <input id="bell-volume" type="range" min="0" max="1" step="0.01" value="0.45" aria-label="Bell volume">
+        <output id="bell-volume-value" for="bell-volume">45%</output>
+      </div>
+      <section id="game-tutorial" class="tutorial-panel" aria-live="polite" aria-labelledby="tutorial-title">
+        <div id="tutorial-step-view">
+          <p class="tutorial-kicker">
+            <span>FOUNDRY FIELD GUIDE</span>
+            <span id="tutorial-step-count">STEP 1 OF 4</span>
+          </p>
+          <div class="tutorial-progress" aria-hidden="true">
+            <span id="tutorial-progress-fill"></span>
+          </div>
+          <h2 id="tutorial-title" tabindex="-1"></h2>
+          <p id="tutorial-copy"></p>
+          <p id="tutorial-sequence" class="tutorial-sequence" hidden></p>
+        </div>
+        <div id="tutorial-complete-view" hidden>
+          <p class="tutorial-kicker">FIELD GUIDE STATUS</p>
+          <h2 id="tutorial-completion-title" tabindex="-1"></h2>
+          <p id="tutorial-completion-copy"></p>
+        </div>
+        <div id="tutorial-navigation" class="tutorial-navigation">
+          <button id="tutorial-back" type="button">Back</button>
+          <button id="tutorial-skip" type="button">Skip</button>
+          <button id="tutorial-next" type="button">Next</button>
+        </div>
+        <div id="tutorial-completion-actions" class="tutorial-navigation" hidden>
+          <button id="tutorial-review" type="button">Review steps</button>
+          <button id="tutorial-close" type="button">Start playing</button>
+        </div>
+      </section>
+      <button id="tutorial-open" class="tutorial-open" type="button" hidden>HOW TO PLAY</button>
+      <section id="bell-puzzle" class="puzzle-panel" aria-live="polite" aria-atomic="true">
+        <p id="puzzle-title" class="puzzle-title">DUAL-LANE FOUNDRY CHIME</p>
+        <p id="puzzle-sequence" class="puzzle-sequence">A → C → B</p>
+        <p class="puzzle-status">
+          <strong id="puzzle-count">0 / 3</strong>
+          <span id="puzzle-message">Ring the bells in order</span>
+          <span id="puzzle-timer" class="puzzle-timer" hidden></span>
+        </p>
+        <p id="upper-puzzle-status" class="puzzle-lane-status" data-state="idle">
+          <span id="upper-puzzle-sequence">UPPER D → F → E</span>
+          <strong id="upper-puzzle-count">0 / 3</strong>
+          <small id="upper-puzzle-message">Ring the upper bells in order</small>
+          <span id="upper-puzzle-timer" class="puzzle-timer" hidden></span>
+        </p>
+        <p id="third-puzzle-status" class="puzzle-lane-status" data-state="idle" hidden>
+          <span id="third-puzzle-sequence">GATE 2 LOWER B → A</span>
+          <strong id="third-puzzle-count">0 / 2</strong>
+          <small id="third-puzzle-message">Ring bells in order</small>
+          <span id="third-puzzle-timer" class="puzzle-timer" hidden></span>
+        </p>
+        <p id="fourth-puzzle-status" class="puzzle-lane-status" data-state="idle" hidden>
+          <span id="fourth-puzzle-sequence">GATE 2 UPPER D → C</span>
+          <strong id="fourth-puzzle-count">0 / 2</strong>
+          <small id="fourth-puzzle-message">Ring bells in order</small>
+          <span id="fourth-puzzle-timer" class="puzzle-timer" hidden></span>
+        </p>
+        <p id="fifth-puzzle-status" class="puzzle-lane-status" data-state="idle" hidden>
+          <span id="fifth-puzzle-sequence">GATE 3 LOWER A → B → A</span>
+          <strong id="fifth-puzzle-count">0 / 3</strong>
+          <small id="fifth-puzzle-message">Ring bells in order</small>
+          <span id="fifth-puzzle-timer" class="puzzle-timer" hidden></span>
+        </p>
+        <p id="sixth-puzzle-status" class="puzzle-lane-status" data-state="idle" hidden>
+          <span id="sixth-puzzle-sequence">GATE 3 UPPER C → D → C</span>
+          <strong id="sixth-puzzle-count">0 / 3</strong>
+          <small id="sixth-puzzle-message">Ring bells in order</small>
+          <span id="sixth-puzzle-timer" class="puzzle-timer" hidden></span>
+        </p>
+        <p class="puzzle-score"><span>SCORE</span><strong id="score-value">0</strong></p>
+        <p class="puzzle-gate-status">
+          <span id="gate-one-label">LOWER GATE</span>
+          <strong id="gate-status" data-state="locked">LOCKED</strong>
+        </p>
+        <p class="puzzle-gate-status">
+          <span id="gate-two-label">UPPER GATE</span>
+          <strong id="upper-gate-status" data-state="locked">LOCKED</strong>
+        </p>
+        <p id="third-gate-row" class="puzzle-gate-status" hidden>
+          <span id="gate-three-label">GATE 3</span>
+          <strong id="third-gate-status" data-state="locked">LOCKED</strong>
+        </p>
+      </section>
+      <div id="water-status" class="water-status" data-state="active" aria-label="Lower foundry water level">
+        <span class="water-status-title">LOWER WATER</span>
+        <strong id="water-height">WATER HEIGHT 60 PX</strong>
+        <span id="water-countdown">NEXT RISE IN 00:10</span>
+        <div id="water-health-status" class="water-health-status" hidden>
+          <span>PLAYER HEALTH</span>
+          <strong id="player-health-value">100%</strong>
+          <span class="health-track"><span id="player-health-fill"></span></span>
+        </div>
+        <small id="water-warning" role="status" aria-live="polite">LOWER LEVERS ACTIVE</small>
+        <small id="lever-order-status" role="status" aria-live="polite" hidden></small>
+      </div>
+      <div id="environment-status" class="environment-status" data-state="active" role="status" aria-live="polite">
+        UPPER ROUTE CLEAR
+      </div>
+      <div id="checkpoint-feedback" class="checkpoint-feedback" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+    </main>
+    <script src="games.js"></script>
+  </body>
+</html>
